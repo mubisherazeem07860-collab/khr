@@ -3,130 +3,158 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Calculator</title>
+  <meta name="theme-color" content="#10121b">
+  <title>Private Media Vault · Calculator</title>
   <style>
     :root {
       color-scheme: dark;
-      font-family: Inter, system-ui, sans-serif;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --bg: #10121b;
+      --panel: rgba(27, 30, 45, .82);
+      --muted: #9da2b8;
+      --text: #f5f5fb;
+      --purple: #a795ff;
+      --pink: #f4a6d7;
+      --line: rgba(255,255,255,.09);
     }
-
     * { box-sizing: border-box; }
-
     body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(135deg, #171a2f, #0b0d18);
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+      overflow-x: hidden; color: var(--text);
+      background: radial-gradient(ellipse at 12% 18%, #302653 0, transparent 36%),
+                  radial-gradient(ellipse at 88% 82%, #173b4a 0, transparent 34%), var(--bg);
+      background-size: 140% 140%; animation: aurora 18s ease-in-out infinite alternate;
     }
-
-    .calculator {
-      width: min(92vw, 360px);
-      padding: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 24px;
-      background: #171927;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    body::before, body::after {
+      content: ""; position: fixed; width: 280px; height: 280px; border-radius: 50%;
+      filter: blur(80px); opacity: .16; pointer-events: none; z-index: -1;
+      animation: float 12s ease-in-out infinite alternate;
     }
-
-    .display {
-      width: 100%;
-      height: 84px;
-      margin-bottom: 16px;
-      border: 0;
-      border-radius: 16px;
-      padding: 16px 18px;
-      background: #10111b;
-      color: #fff;
-      font: 500 42px/1 Inter, system-ui, sans-serif;
-      text-align: right;
-      outline: none;
-    }
-
-    .keys {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-    }
-
-    button {
-      height: 64px;
-      border: 0;
-      border-radius: 16px;
-      background: #282a3c;
-      color: #f7f7fb;
-      font-size: 20px;
-      cursor: pointer;
-      transition: transform 120ms, background 120ms;
-    }
-
-    button:hover { background: #34364a; }
-    button:active { transform: scale(0.96); }
-
-    .operator { background: #4b3fb7; }
-    .operator:hover { background: #5a4cd0; }
-    .utility { background: #36394d; color: #ffb4be; }
-    .equals { background: #7c69ff; grid-row: span 2; height: 138px; }
-    .equals:hover { background: #8b79ff; }
-    .zero { grid-column: span 2; }
+    body::before { background: #8d68ff; top: 8%; left: -100px; }
+    body::after { background: #53d9ce; bottom: -100px; right: -80px; animation-delay: -5s; }
+    .app { width: min(100%, 410px); animation: appear .7s cubic-bezier(.2,.8,.2,1) both; }
+    .topline { display:flex; justify-content:space-between; align-items:center; margin: 0 4px 14px; color:var(--muted); font-size:12px; letter-spacing:.13em; text-transform:uppercase; }
+    .brand { display:flex; align-items:center; gap:9px; }
+    .brand-mark { width:9px; height:9px; border-radius:50%; background:var(--pink); box-shadow:0 0 16px var(--pink); }
+    .card { position:relative; overflow:hidden; padding:24px; border:1px solid var(--line); border-radius:28px; background:var(--panel); box-shadow:0 28px 90px #0008, inset 0 1px #ffffff0c; backdrop-filter:blur(24px); }
+    .card::before { content:""; position:absolute; inset:0 15% auto; height:1px; background:linear-gradient(90deg,transparent,#ffffff55,transparent); }
+    .view { display:none; animation:view-in .38s cubic-bezier(.2,.8,.2,1) both; }
+    .view.active { display:block; }
+    .heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+    h1 { font-size:20px; letter-spacing:-.04em; margin:0; }
+    .sub { margin:5px 0 0; color:var(--muted); font-size:12px; }
+    .badge { display:inline-flex; align-items:center; gap:6px; padding:7px 10px; border:1px solid var(--line); border-radius:999px; color:#c9c4ff; font-size:10px; white-space:nowrap; }
+    .badge::before { content:""; width:6px; height:6px; border-radius:50%; background:#9e8aff; box-shadow:0 0 8px #9e8aff; }
+    .display { width:100%; height:86px; margin:0 0 14px; padding:15px 18px; border:1px solid #ffffff0a; border-radius:18px; outline:0; background:#0d0f18b8; color:white; text-align:right; font:500 38px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing:-.05em; }
+    .keys { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; }
+    button { font:inherit; color:var(--text); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .key { height:59px; border:1px solid #ffffff08; border-radius:17px; background:linear-gradient(145deg,#ffffff12,#ffffff06); font-size:18px; transition:transform .16s,background .2s,box-shadow .2s; }
+    .key:hover { transform:translateY(-2px); background:#ffffff19; box-shadow:0 8px 20px #0003; }
+    .key:active { transform:scale(.92); }
+    .key.operator { color:#d5caff; background:#7965dc30; }
+    .key.util { color:#ffb9cf; }
+    .key.equals { grid-row:span 2; height:auto; min-height:127px; color:#171426; font-weight:700; background:linear-gradient(145deg,#c7b9ff,#9d8aff); box-shadow:0 8px 24px #957cff30; }
+    .key.zero { grid-column:span 2; }
+    .switcher { display:grid; grid-template-columns:1fr 1fr; gap:5px; padding:5px; margin-top:17px; border:1px solid var(--line); border-radius:16px; background:#080a1280; }
+    .tab { min-height:42px; border:0; border-radius:12px; background:transparent; color:var(--muted); font-size:12px; transition:all .22s; }
+    .tab.active { color:white; background:#ffffff12; box-shadow:inset 0 0 0 1px #ffffff0d; }
+    .tab:hover:not(.active) { color:white; }
+    .vault-icon { display:grid; place-items:center; width:40px; height:40px; border-radius:14px; background:#a795ff18; color:#c5baff; font-size:19px; }
+    .lock-panel { text-align:center; padding:18px 8px 8px; }
+    .lock-orb { display:grid; place-items:center; width:82px; height:82px; margin:0 auto 18px; border:1px solid #b9aaff32; border-radius:26px; background:linear-gradient(145deg,#b49aff25,#8cf1e413); color:#cbbfff; font-size:30px; box-shadow:0 0 40px #987aff20; animation:breathe 3s ease-in-out infinite; }
+    .lock-panel h2 { margin:0; font-size:20px; letter-spacing:-.04em; }
+    .lock-panel p { margin:8px auto 19px; max-width:275px; color:var(--muted); font-size:12px; line-height:1.55; }
+    .pin { display:block; width:min(100%,230px); height:49px; margin:0 auto 10px; border:1px solid var(--line); border-radius:14px; outline:0; background:#0c0e18; color:white; text-align:center; font-size:18px; letter-spacing:.45em; }
+    .pin:focus { border-color:#aa98ff99; box-shadow:0 0 0 3px #aa98ff20; }
+    .primary { min-height:46px; padding:0 18px; border:0; border-radius:14px; color:#191527; font-weight:650; background:linear-gradient(135deg,#d2c8ff,#a996ff); transition:transform .16s,filter .16s; }
+    .primary:hover { transform:translateY(-2px); filter:brightness(1.08); }
+    .primary:active { transform:scale(.97); }
+    .secondary { min-height:40px; padding:0 13px; border:1px solid var(--line); border-radius:12px; background:#ffffff09; color:#ddd9ee; font-size:12px; }
+    .notice { margin:17px 0 0; padding:11px 12px; border:1px solid #f5c46b24; border-radius:12px; background:#e9ae1910; color:#d8c99e; font-size:10px; line-height:1.5; text-align:left; }
+    .notice strong { color:#f0d998; }
+    .vault-content { display:none; }
+    .vault-content.visible { display:block; animation:view-in .35s both; }
+    .toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:12px 0; }
+    .count { color:var(--muted); font-size:11px; }
+    .media-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; max-height:310px; overflow:auto; }
+    .media-item { position:relative; overflow:hidden; aspect-ratio:1; border-radius:13px; background:#0b0d16; animation:tile-in .3s both; }
+    .media-item img,.media-item video { width:100%; height:100%; object-fit:cover; }
+    .empty { grid-column:1/-1; padding:24px 12px; border:1px dashed #ffffff22; border-radius:16px; color:var(--muted); text-align:center; font-size:12px; line-height:1.6; }
+    .footer { margin:13px 5px 0; color:#85899e; font-size:10px; line-height:1.5; text-align:center; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    @keyframes aurora { to { background-position:100% 80%; } }
+    @keyframes float { to { transform:translate(65px,45px) scale(1.18); } }
+    @keyframes appear { from { opacity:0; transform:translateY(22px) scale(.97); } to { opacity:1; transform:none; } }
+    @keyframes view-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+    @keyframes breathe { 50% { transform:translateY(-4px); box-shadow:0 0 55px #987aff3b; } }
+    @keyframes tile-in { from { opacity:0; transform:scale(.92); } to { opacity:1; transform:scale(1); } }
+    @media (max-width:420px) { body { padding:14px; } .card { padding:19px; border-radius:24px; } .key { height:55px; } .key.equals { min-height:119px; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; } }
   </style>
 </head>
 <body>
-  <main class="calculator" aria-label="Calculator">
-    <input class="display" id="display" value="0" aria-label="Calculator display" readonly>
-    <div class="keys">
-      <button class="utility" data-action="clear">C</button>
-      <button class="utility" data-action="delete">⌫</button>
-      <button class="operator" data-value="%">%</button>
-      <button class="operator" data-value="/">÷</button>
+  <main class="app">
+    <div class="topline"><span class="brand"><i class="brand-mark"></i>Private space</span><span>Calculator · Vault</span></div>
+    <section class="card" aria-label="Calculator and private media vault">
+      <section class="view active" id="calculatorView">
+        <header class="heading"><div><h1>Calculator</h1><p class="sub">A little space for your everyday math.</p></div><span class="badge">Ready</span></header>
+        <input class="display" id="display" value="0" aria-label="Calculator display" readonly>
+        <div class="keys" id="keys">
+          <button class="key util" data-action="clear">C</button><button class="key util" data-action="delete" aria-label="Delete">⌫</button><button class="key operator" data-value="%">%</button><button class="key operator" data-value="/">÷</button>
+          <button class="key" data-value="7">7</button><button class="key" data-value="8">8</button><button class="key" data-value="9">9</button><button class="key operator" data-value="*">×</button>
+          <button class="key" data-value="4">4</button><button class="key" data-value="5">5</button><button class="key" data-value="6">6</button><button class="key operator" data-value="-">−</button>
+          <button class="key" data-value="1">1</button><button class="key" data-value="2">2</button><button class="key" data-value="3">3</button><button class="key operator" data-value="+">+</button>
+          <button class="key zero" data-value="0">0</button><button class="key" data-value=".">.</button><button class="key equals" data-action="calculate">=</button>
+        </div>
+      </section>
 
-      <button data-value="7">7</button>
-      <button data-value="8">8</button>
-      <button data-value="9">9</button>
-      <button class="operator" data-value="*">×</button>
-
-      <button data-value="4">4</button>
-      <button data-value="5">5</button>
-      <button data-value="6">6</button>
-      <button class="operator" data-value="-">−</button>
-
-      <button data-value="1">1</button>
-      <button data-value="2">2</button>
-      <button data-value="3">3</button>
-      <button class="operator" data-value="+">+</button>
-
-      <button class="zero" data-value="0">0</button>
-      <button data-value=".">.</button>
-      <button class="equals" data-action="calculate">=</button>
-    </div>
+      <section class="view" id="vaultView">
+        <header class="heading"><div><h1>Private media vault</h1><p class="sub">A local, temporary gallery in this browser.</p></div><span class="vault-icon" aria-hidden="true">▣</span></header>
+        <div class="lock-panel" id="lockPanel">
+          <div class="lock-orb" aria-hidden="true">⌑</div>
+          <h2>Unlock your session</h2>
+          <p>Set a session PIN, then add photos or videos. Your PIN and media are cleared when you reload or close this page.</p>
+          <label class="sr-only" for="pinInput">Session PIN</label>
+          <input class="pin" id="pinInput" inputmode="numeric" autocomplete="off" type="password" maxlength="8" placeholder="••••" aria-label="Session PIN, 4 to 8 digits">
+          <button class="primary" id="unlockButton">Set session PIN</button>
+          <p class="notice"><strong>Prototype, not secure storage:</strong> this page does not encrypt media or protect it from browser/device access. Do not use it for sensitive files. For real privacy, use your device's secure folder or an audited encrypted vault.</p>
+        </div>
+        <div class="vault-content" id="vaultContent">
+          <div class="toolbar"><span class="count" id="mediaCount">No media added</span><div style="display:flex;gap:7px"><label class="secondary" for="mediaInput" style="display:grid;place-items:center;cursor:pointer">＋ Add media</label><button class="secondary" id="lockButton">Lock</button></div></div>
+          <input class="sr-only" id="mediaInput" type="file" accept="image/*,video/*" multiple>
+          <div class="media-grid" id="mediaGrid"><div class="empty">Your session gallery is empty.<br>Choose “Add media” to preview files locally.</div></div>
+          <p class="notice"><strong>Temporary session only:</strong> media is previewed from this browser tab and is not uploaded or saved by this page. Locking hides the gallery but does not erase it until you leave or reload.</p>
+        </div>
+      </section>
+      <nav class="switcher" aria-label="Choose app view"><button class="tab active" data-view="calculatorView">Calculator</button><button class="tab" data-view="vaultView">Private vault</button></nav>
+    </section>
+    <p class="footer">Media previews stay in this tab. This demo is not a substitute for encrypted storage.</p>
   </main>
-
   <script>
     const display = document.getElementById('display');
     let expression = '0';
+    const calculatorView = document.getElementById('calculatorView');
+    const vaultView = document.getElementById('vaultView');
+    const pinInput = document.getElementById('pinInput');
+    const unlockButton = document.getElementById('unlockButton');
+    const vaultContent = document.getElementById('vaultContent');
+    const lockPanel = document.getElementById('lockPanel');
+    const mediaInput = document.getElementById('mediaInput');
+    const mediaGrid = document.getElementById('mediaGrid');
+    let sessionPin = '';
+    let mediaUrls = [];
 
-    function updateDisplay(value) {
-      display.value = value;
-    }
-
+    function updateDisplay(value) { display.value = value; }
     function append(value) {
-      if (expression === '0' && !['+', '-', '*', '/', '%', '.'].includes(value)) {
-        expression = value;
-      } else if (['+', '-', '*', '/', '%'].includes(value)) {
-        if (['+', '-', '*', '/', '%'].includes(expression.at(-1))) {
-          expression = expression.slice(0, -1) + value;
-        } else {
-          expression += value;
-        }
+      if (expression === '0' && !['+', '-', '*', '/', '%', '.'].includes(value)) expression = value;
+      else if (['+', '-', '*', '/', '%'].includes(value)) {
+        if (['+', '-', '*', '/', '%'].includes(expression.at(-1))) expression = expression.slice(0, -1) + value;
+        else expression += value;
       } else if (value === '.') {
-        const segment = expression.split(/[+*/%−-]/).at(-1);
-        if (!segment.includes('.')) expression += '.';
-      } else {
-        expression += value;
-      }
+        if (!expression.split(/[+*/%-]/).at(-1).includes('.')) expression += '.';
+      } else expression += value;
       updateDisplay(expression);
     }
-
     function calculate() {
       try {
         if (!/^[0-9+*/%.\-\s]+$/.test(expression)) throw new Error('Invalid expression');
@@ -134,40 +162,69 @@
         if (!Number.isFinite(result)) throw new Error('Invalid result');
         expression = String(Number.parseFloat(result.toFixed(12)));
         updateDisplay(expression);
-      } catch {
-        updateDisplay('Error');
-        expression = '0';
-      }
+      } catch { updateDisplay('Error'); expression = '0'; }
     }
-
-    document.querySelector('.keys').addEventListener('click', (event) => {
+    document.getElementById('keys').addEventListener('click', (event) => {
       const button = event.target.closest('button');
       if (!button) return;
-
       if (button.dataset.value !== undefined) append(button.dataset.value);
-      if (button.dataset.action === 'clear') {
-        expression = '0';
-        updateDisplay(expression);
-      }
-      if (button.dataset.action === 'delete') {
-        expression = expression.length > 1 ? expression.slice(0, -1) : '0';
-        updateDisplay(expression);
-      }
+      if (button.dataset.action === 'clear') { expression = '0'; updateDisplay(expression); }
+      if (button.dataset.action === 'delete') { expression = expression.length > 1 ? expression.slice(0, -1) : '0'; updateDisplay(expression); }
       if (button.dataset.action === 'calculate') calculate();
     });
-
     document.addEventListener('keydown', (event) => {
+      if (vaultView.classList.contains('active') && event.target === pinInput) {
+        if (event.key === 'Enter') unlockButton.click();
+        return;
+      }
       if (/^[0-9.+*/%-]$/.test(event.key)) append(event.key);
       if (event.key === 'Enter' || event.key === '=') calculate();
-      if (event.key === 'Backspace') {
-        expression = expression.length > 1 ? expression.slice(0, -1) : '0';
-        updateDisplay(expression);
-      }
-      if (event.key === 'Escape') {
-        expression = '0';
-        updateDisplay(expression);
-      }
+      if (event.key === 'Backspace') { expression = expression.length > 1 ? expression.slice(0, -1) : '0'; updateDisplay(expression); }
+      if (event.key === 'Escape') { expression = '0'; updateDisplay(expression); }
     });
+
+    document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach((item) => item.classList.toggle('active', item === tab));
+      calculatorView.classList.toggle('active', tab.dataset.view === 'calculatorView');
+      vaultView.classList.toggle('active', tab.dataset.view === 'vaultView');
+    }));
+    unlockButton.addEventListener('click', () => {
+      const entered = pinInput.value;
+      if (!/^\d{4,8}$/.test(entered)) { pinInput.setCustomValidity('Enter 4 to 8 digits.'); pinInput.reportValidity(); pinInput.setCustomValidity(''); return; }
+      if (!sessionPin) { sessionPin = entered; unlockButton.textContent = 'Unlock session'; pinInput.value = ''; pinInput.placeholder = 'PIN set · enter to unlock'; pinInput.focus(); return; }
+      if (entered !== sessionPin) { pinInput.value = ''; pinInput.placeholder = 'Incorrect PIN'; return; }
+      pinInput.value = ''; lockPanel.style.display = 'none'; vaultContent.classList.add('visible');
+    });
+    function lockVault() {
+      vaultContent.classList.remove('visible');
+      lockPanel.style.display = 'block';
+      pinInput.value = '';
+      pinInput.placeholder = '••••';
+      unlockButton.textContent = 'Unlock session';
+    }
+    document.getElementById('lockButton').addEventListener('click', lockVault);
+    mediaInput.addEventListener('change', () => {
+      const files = [...mediaInput.files].filter((file) => file.type.startsWith('image/') || file.type.startsWith('video/'));
+      if (!files.length) return;
+      const empty = mediaGrid.querySelector('.empty');
+      if (empty) empty.remove();
+      files.forEach((file) => {
+        const url = URL.createObjectURL(file);
+        mediaUrls.push(url);
+        const item = document.createElement('div');
+        item.className = 'media-item';
+        const preview = document.createElement(file.type.startsWith('video/') ? 'video' : 'img');
+        preview.src = url;
+        if (preview.tagName === 'VIDEO') { preview.controls = true; preview.muted = true; }
+        else preview.alt = 'Local image preview';
+        item.append(preview);
+        mediaGrid.append(item);
+      });
+      const total = mediaGrid.querySelectorAll('.media-item').length;
+      document.getElementById('mediaCount').textContent = `${total} ${total === 1 ? 'item' : 'items'} in this session`;
+      mediaInput.value = '';
+    });
+    window.addEventListener('pagehide', () => mediaUrls.forEach((url) => URL.revokeObjectURL(url)));
   </script>
 </body>
 </html>
